@@ -1,0 +1,12 @@
+dictionaries = ["en_gb"]
+words = [
+    "finalize",
+    "pybowling",
+    "venv",
+]
+ignore_paths = [
+    ".git/**/*",
+    "pyproject.toml",
+]
+ignore_patterns = ['\b[A-Z]{2,}\b']
+use_global = false

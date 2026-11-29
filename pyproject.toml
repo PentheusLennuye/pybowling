@@ -1,0 +1,68 @@
+[project]
+name = "pybowling"
+version = "0.1.0"
+description = "A bowling game used as pseudocode for an exercise for all languages."
+readme = "README.md"
+authors = [
+    { name = "George Cummings", email = "gmc@cummings-online.ca" }
+]
+requires-python = ">=3.13"
+dependencies = []
+
+[project.scripts]
+pybowling = "pybowling:main"
+
+[build-system]
+requires = ["uv_build>=0.13.9,<0.14.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "mkdocs>=1.6.1",
+    "pylint-venv>=3.0.4",
+    "pyright>=1.1.414",
+    "pytest>=9.2.0",
+    "pytest-bdd>=9.0.1",
+    "pytest-cov>=7.1.0",
+    "ruff>=0.17.6",
+    "zensical>=0.1.4",
+]
+
+# Linting ─────────────────────────────────────────────────────────────────────
+[tool.ruff]
+line-length = 119
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**/*.py" = ["E0401"]  # import error
+
+[tool.ruff.lint.pycodestyle]
+max-doc-length = 72
+ignore-overlong-task-comments = true
+
+[tool.pylint.MAIN]
+init-hook = """
+try: import pylint_venv
+except ImportError: pass
+else: pylint_venv.inithook()
+"""
+
+
+# Testing ─────────────────────────────────────────────────────────────────────
+[tool.pytest.ini_options]
+addopts = [
+    "--ignore=environments",
+    "--ignore=.venv",
+    "--ignore=tests",
+    "--import-mode=importlib"
+]
+bdd_features_base_dir = "tests/features/"
+cache_dir = "/tmp/pytest"
+filterwarnings = [
+    "ignore:DeprecationWarning"
+]
+markers = [
+    "smoke: quick sanity checks",
+    "regression: full regression test suite",
+]
+pythonpath = [ "src" ]
+testpaths = [ "tests" ]
