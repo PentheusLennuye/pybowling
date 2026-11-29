@@ -1,3 +1,4 @@
+#!/usr/bin/env python
 """Pybowling Python pseudocode for other languages."""
 
 import random
@@ -5,8 +6,27 @@ import random
 FRAME = 0
 ROLL = 1
 
-def main():
+def main():  # pragma: no cover
     """Start here."""
+    scorecard = get_scorecard()
+    for frame in range(1, 10):
+        fallen_pins = roll_ball(10)
+        scorecard = score((frame, 1), fallen_pins, scorecard)
+        if fallen_pins == 10:
+            continue
+        fallen_pins = roll_ball(10-fallen_pins)
+        scorecard = score((frame, 2), fallen_pins, scorecard)
+        print(scorecard)
+
+    # Final frame
+    fallen_pins = 0
+    for roll in range(1, 4):
+        fallen_pins = roll_ball(10-fallen_pins)
+        scorecard = score((10, roll), fallen_pins, scorecard)
+        if fallen_pins == 10:
+            fallen_pins = 0  # reset
+        print(scorecard)
+
 
 
 def get_scorecard() -> list:
@@ -36,7 +56,6 @@ def score(game_state: tuple, fallen_pins: int, scorecard: list) -> list:
     roll: int = game_state[ROLL]
     frame: int = game_state[FRAME]
     if roll < 2:
-
         # Check previous frames for marks and finalize their running score
         if frame > 1 and sum(scorecard[frame-2][:2]) == 10:  # Marked
             if scorecard[frame-2][0] != 10:  # The previous frame is a spare
@@ -53,7 +72,7 @@ def score(game_state: tuple, fallen_pins: int, scorecard: list) -> list:
                         o_scorecard[frame-3][-1] = 20 + fallen_pins
 
 
-        o_scorecard[frame-1] = [fallen_pins, 0, 0]
+        o_scorecard[frame-1][0] = fallen_pins
         return o_scorecard
 
     if roll < 3:
@@ -87,5 +106,5 @@ def score(game_state: tuple, fallen_pins: int, scorecard: list) -> list:
     return o_scorecard
 
 
-if __name__ == "__main__":
+if __name__ == "__main__":  # pragma: no cover
     main()
