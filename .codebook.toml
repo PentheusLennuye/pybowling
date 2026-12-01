@@ -1,12 +1,15 @@
 dictionaries = ["en_gb"]
 words = [
+    "dataclass",
     "finalize",
+    "initialize",
     "pybowling",
-    "venv",
 ]
 ignore_paths = [
+    "./.codebook.toml",
     ".git/**/*",
+    "poetry.lock",
     "pyproject.toml",
 ]
-ignore_patterns = ['\b[A-Z]{2,}\b']
+ignore_patterns = ['\b[A-Z]{2,}\b', 'https?://[^\s]+']
 use_global = false

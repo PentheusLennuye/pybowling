@@ -15,11 +15,13 @@ def test_scorecard():
     assert 10 == len(scorecard)
     for i in range(9):
         assert isinstance(scorecard[i], list) and 3 == len(scorecard[i])
-    assert isinstance(scorecard[9], list ) and 4 == len(scorecard[9])
+    assert isinstance(scorecard[9], list) and 4 == len(scorecard[9])
+
 
 def test_roll_ball():
     """Ensure that rolling the ball returns an integer."""
     assert isinstance(pybowling.roll_ball(10), int)
+
 
 def test_score_initial_open_frame():
     """An open frame has neither strike nor spare."""
@@ -29,6 +31,7 @@ def test_score_initial_open_frame():
     scorecard = pybowling.score((1, 2), 4, scorecard)
 
     assert scorecard[0:2] == [[5, 4, 9], [0, 0, 0]]
+
 
 def test_score_mid_game_open_frame():
     """An open frame has neither strike nor spare."""
@@ -79,6 +82,7 @@ def test_score_strike_frame():
 
     assert scorecard[0:2] == [[10, 0, 0], [0, 0, 0]]
 
+
 def test_score_first_roll_ante_previous_strike_frame():
     """
     On the first roll, if the previous two frames were both strikes,
@@ -90,9 +94,7 @@ def test_score_first_roll_ante_previous_strike_frame():
     scorecard = pybowling.score((2, 1), 10, scorecard)
     scorecard = pybowling.score((3, 1), 10, scorecard)
     scorecard = pybowling.score((4, 1), 5, scorecard)
-    assert scorecard[0:4] == [
-       [5, 4, 9], [10, 0, 34], [10, 0, 0], [5, 0, 0]
-    ]
+    assert scorecard[0:4] == [[5, 4, 9], [10, 0, 34], [10, 0, 0], [5, 0, 0]]
 
 
 def test_score_second_roll_previous_strike_frame():
@@ -108,6 +110,7 @@ def test_score_second_roll_previous_strike_frame():
     scorecard = pybowling.score((3, 2), 4, scorecard)
     assert scorecard[0:3] == [[5, 4, 9], [10, 0, 28], [5, 4, 37]]
 
+
 def test_score_double_strike_final_frame():
     """The final frame, if marked, gets a third roll."""
     scorecard = [
@@ -120,7 +123,7 @@ def test_score_double_strike_final_frame():
         [5, 4, 63],
         [5, 4, 72],
         [5, 4, 81],
-        [10, 5, 0, 0]
+        [10, 5, 0, 0],
     ]
     scorecard = pybowling.score((10, 3), 4, scorecard)
     assert scorecard[9] == [10, 5, 4, 100]

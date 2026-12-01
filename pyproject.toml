@@ -8,9 +8,22 @@ authors = [
 ]
 requires-python = ">=3.13"
 dependencies = []
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Information Technology",
+    "License :: OSI Approved :: Apache Software License",
+    "Programming Language :: Python :: 3"
+]
 
 [project.scripts]
 pybowling = "pybowling:main"
+
+[project.urls]
+changelog = "https://github.com/PentheusLennuye/pybowling/blob/master/CHANGELOG.md"
+documentation = "https://pentheuslennuye.github.io/pybowling/"
+homepage = "https://github.com/PentheusLennuye/pybowling/"
+issues = "https://github.com/PentheusLennuye/pybowling/issues"
+repository = "https://github.com/PentheusLennuye/pybowling.git"
 
 [build-system]
 requires = ["uv_build>=0.13.9,<0.14.0"]
@@ -19,32 +32,38 @@ build-backend = "uv_build"
 [dependency-groups]
 dev = [
     "mkdocs>=1.6.1",
+    "mkdocstrings>=1.0.8",
+    "mkdocstrings-python>=2.0.11",
     "pylint-venv>=3.0.4",
     "pyright>=1.1.414",
     "pytest>=9.2.0",
     "pytest-bdd>=9.0.1",
     "pytest-cov>=7.1.0",
+    "pytest-mock>=3.17.0",
     "ruff>=0.17.6",
     "zensical>=0.1.4",
 ]
 
 # Linting ─────────────────────────────────────────────────────────────────────
+[tool.pyright]
+extraPaths = ["src"]
+venvPath = "."
+venv = ".venv"
+
 [tool.ruff]
 line-length = 119
 
-[tool.ruff.lint.per-file-ignores]
-"tests/**/*.py" = ["E0401"]  # import error
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"
+
+[tool.ruff.lint]
+extend-select = ["W505"]  # activates max-doc-length
 
 [tool.ruff.lint.pycodestyle]
 max-doc-length = 72
+max-line-length = 119
 ignore-overlong-task-comments = true
-
-[tool.pylint.MAIN]
-init-hook = """
-try: import pylint_venv
-except ImportError: pass
-else: pylint_venv.inithook()
-"""
 
 
 # Testing ─────────────────────────────────────────────────────────────────────
@@ -66,3 +85,7 @@ markers = [
 ]
 pythonpath = [ "src" ]
 testpaths = [ "tests" ]
+
+# Packaging ───────────────────────────────────────────────────────────────────
+[tool.setuptools.packages.find]
+where = ["src"]
