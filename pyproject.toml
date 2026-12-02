@@ -1,48 +1,55 @@
 [project]
 name = "pybowling"
-version = "0.1.0"
-description = "A bowling game used as pseudocode for an exercise for all languages."
-readme = "README.md"
 authors = [
-    { name = "George Cummings", email = "gmc@cummings-online.ca" }
+    {name = "George Cummings", email = "gmc@cummings-online.ca"}
 ]
-requires-python = ">=3.13"
-dependencies = []
 classifiers = [
     "Development Status :: 3 - Alpha",
     "Intended Audience :: Information Technology",
-    "License :: OSI Approved :: Apache Software License",
     "Programming Language :: Python :: 3"
 ]
+dependencies = []
+description = "Python code used as pseudocode to learn other languages."
+keywords = []
+license = "Apache-2.0"
+readme = "README.md"
+requires-python = ">=3.14,<4.0"
+version = "0.1.1"
+
+[project.urls]
+changelog = "https://github.com/pentheuslennuye/pybowling/blob/master/CHANGELOG.md"
+documentation = "https://pentheuslennuye.github.io/pybowling/"
+homepage = "https://pentheuslennuye.github.io/pybowling/"
+issues = "https://github.com/pentheuslennuye/pybowling/issues"
+repository = "https://github.com/pentheuslennuye/pybowling.git"
 
 [project.scripts]
 pybowling = "pybowling:main"
-
-[project.urls]
-changelog = "https://github.com/PentheusLennuye/pybowling/blob/master/CHANGELOG.md"
-documentation = "https://pentheuslennuye.github.io/pybowling/"
-homepage = "https://github.com/PentheusLennuye/pybowling/"
-issues = "https://github.com/PentheusLennuye/pybowling/issues"
-repository = "https://github.com/PentheusLennuye/pybowling.git"
 
 [build-system]
 requires = ["uv_build>=0.13.9,<0.14.0"]
 build-backend = "uv_build"
 
-[dependency-groups]
-dev = [
-    "mkdocs>=1.6.1",
-    "mkdocstrings>=1.0.8",
-    "mkdocstrings-python>=2.0.11",
-    "pylint-venv>=3.0.4",
-    "pyright>=1.1.414",
-    "pytest>=9.2.0",
-    "pytest-bdd>=9.0.1",
-    "pytest-cov>=7.1.0",
-    "pytest-mock>=3.17.0",
-    "ruff>=0.17.6",
-    "zensical>=0.1.4",
+# Testing ─────────────────────────────────────────────────────────────────────
+[tool.pytest.ini_options]
+addopts = [
+    "--ignore=environments",
+    "--ignore=.venv",
+    "--ignore=tests",
+    "--import-mode=importlib"
 ]
+bdd_features_base_dir = "tests/features/"
+cache_dir = "/tmp/pytest"
+filterwarnings = [
+    "ignore:DeprecationWarning"
+]
+markers = [
+    "slow: takes a long time",
+    "smoke: quick sanity checks",
+    "regression: full regression test suite",
+]
+pythonpath = [ "src" ]
+testpaths = [ "tests" ]
 
 # Linting ─────────────────────────────────────────────────────────────────────
 [tool.pyright]
@@ -65,27 +72,21 @@ max-doc-length = 72
 max-line-length = 119
 ignore-overlong-task-comments = true
 
-
-# Testing ─────────────────────────────────────────────────────────────────────
-[tool.pytest.ini_options]
-addopts = [
-    "--ignore=environments",
-    "--ignore=.venv",
-    "--ignore=tests",
-    "--import-mode=importlib"
-]
-bdd_features_base_dir = "tests/features/"
-cache_dir = "/tmp/pytest"
-filterwarnings = [
-    "ignore:DeprecationWarning"
-]
-markers = [
-    "smoke: quick sanity checks",
-    "regression: full regression test suite",
-]
-pythonpath = [ "src" ]
-testpaths = [ "tests" ]
-
 # Packaging ───────────────────────────────────────────────────────────────────
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[dependency-groups]
+dev = [
+    "mkdocstrings>=1.0.8",
+    "mkdocstrings-python>=2.0.11",
+    "pylint-venv>=3.0.4",
+    "pyright>=1.1.414",
+    "pytest>=9.2.0",
+    "pytest-bdd>=9.0.1",
+    "pytest-cov>=7.1.0",
+    "pytest-mock>=3.17.0",
+    "ruff>=0.17.6",
+    "yamllint>=1.38.0",
+    "zensical>=0.1.4",
+]

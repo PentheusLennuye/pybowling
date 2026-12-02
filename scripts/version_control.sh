@@ -68,3 +68,4 @@ fi
 
 check_changelog
 check_pyproject_version
+

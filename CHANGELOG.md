@@ -1,4 +1,4 @@
-# Change Log
+# pyBowling Change Log
 
 All notable changes to this project will be documented in this file.
 
@@ -8,6 +8,11 @@ project adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [0.1]
+
+### 0.1.1 2026-12-01
+
+- Reworked the project to conform to my standards
+- Refactoring
 
 ### 0.1.0 2026-11-28
 

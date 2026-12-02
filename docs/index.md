@@ -1,6 +1,6 @@
 ---
 date: 2026-12-01
-tags: [python]
+tags: [python, documentation]
 author: George Cummings
 title: PyBowling Example for Development in Other Languages
 ---
@@ -18,14 +18,28 @@ See [LICENCE](LICENCE).
 ## Project layout
 
 ```text
-mkdocs.yml    # The documentation configuration file.
-docs/
-    index.md  # The documentation homepage.
-    ...       # Other markdown pages, images and other files.
-src/          # The executable and libraries. As it expands, so will the folders
-test/         # Unit, functional, integration and behaviour testing
+.
+├── CHANGELOG.md            A description of changes per version
+├── docs                    Project documentation, in mkdocs format
+├── Makefile                Automated tasks like environment setup,
+│                           linting, and spellchecking
+├── mkdocs.yml              The configuration file for the docs/ directory
+├── poetry.lock
+├── pyproject.toml
+├── scripts                 Environment support files
+│   ├── githooks
+│   ├── githook_setup.sh
+│   ├── version_control.sh
+├── src
+│   ├── pybowling           This project
+│   ├── data                Supporting files such as json, text, toml, etc.
+│   └── examples            How to use the code
+└── tests
+    ├── features            ATDD tests
+    ├── functional          BDD tests
+    └── unit                Unit tests
+```
 
 ## Development
 
 See [Contributing](content/development.md)
-```

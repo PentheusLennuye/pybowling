@@ -3,6 +3,7 @@ words = [
     "dataclass",
     "finalize",
     "initialize",
+    "prehooks",
     "pybowling",
 ]
 ignore_paths = [

@@ -10,23 +10,27 @@ ROLL = 1
 def main():  # pragma: no cover
     """Start here."""
     scorecard = get_scorecard()
+
+    # Frames 1 to 9
     for frame in range(1, 10):
-        fallen_pins = roll_ball(10)
-        scorecard = score((frame, 1), fallen_pins, scorecard)
-        if fallen_pins == 10:
+        fallen_pins = roll_ball((frame, 1), 10, scorecard)
+        if fallen_pins == 10:  # Strike, no second roll in this frame
             continue
-        fallen_pins = roll_ball(10 - fallen_pins)
-        scorecard = score((frame, 2), fallen_pins, scorecard)
-        print(scorecard)
+        roll_ball((frame, 2), 10 - fallen_pins, scorecard)
 
     # Final frame
-    fallen_pins = 0
-    for roll in range(1, 4):
-        fallen_pins = roll_ball(10 - fallen_pins)
-        scorecard = score((10, roll), fallen_pins, scorecard)
+    fallen_pins = roll_ball((10, 1), 10, scorecard)
+    frame_score: int = fallen_pins  # To decide on a bonus roll
+    if fallen_pins == 10:
+        fallen_pins = 0  # Reset and continue the frame
+
+    fallen_pins = roll_ball((10, 2), 10 - fallen_pins, scorecard)
+    frame_score += fallen_pins
+
+    if frame_score >= 10:  # Marked frame means a bonus roll
         if fallen_pins == 10:
-            fallen_pins = 0  # reset
-        print(scorecard)
+            fallen_pins = 0  # Reset and continue the frame
+        fallen_pins = roll_ball((10, 3), 10 - fallen_pins, scorecard)
 
 
 def get_scorecard() -> list:
@@ -45,9 +49,18 @@ def get_scorecard() -> list:
     ]
 
 
-def roll_ball(pins_remaining: int) -> int:
+# Procedures, i.e. not functions ───────────────────────────────────────
+
+
+def roll_ball(turn: tuple, pins_remaining: int, scorecard: list) -> int:
     """Return the number of pins that fell. This is a procedure."""
-    return random.randint(0, pins_remaining)
+    fallen_pins: int = random.randint(0, pins_remaining)
+    scorecard = score(turn, fallen_pins, scorecard)
+    print(scorecard)
+    return fallen_pins
+
+
+# Functions ────────────────────────────────────────────────────────────
 
 
 def score(game_state: tuple, fallen_pins: int, scorecard: list) -> list:
@@ -55,54 +68,81 @@ def score(game_state: tuple, fallen_pins: int, scorecard: list) -> list:
     o_scorecard: list = scorecard.copy()
     roll: int = game_state[ROLL]
     frame: int = game_state[FRAME]
-    if roll < 2:
-        # Check previous frames for marks and finalize their running
-        # score
+    if roll == 1:
         if frame > 1 and sum(scorecard[frame - 2][:2]) == 10:  # Marked
-            if scorecard[frame - 2][0] != 10:  # The previous frame is a spare
-                if frame > 2:
-                    o_scorecard[frame - 2][-1] = scorecard[frame - 3][-1] + 10 + fallen_pins
-                else:
-                    o_scorecard[frame - 2][-1] = 10 + fallen_pins
-                # The previous was a strike. Check if the the ante was a
-                # strike
-            else:
-                if scorecard[frame - 3][0] == 10:  # The ante was a strike!
-                    if frame > 3:
-                        o_scorecard[frame - 3][-1] = scorecard[frame - 4][-1] + 20 + fallen_pins
-                    else:
-                        o_scorecard[frame - 3][-1] = 20 + fallen_pins
+            o_scorecard = finalize_previous_marks(frame, fallen_pins, scorecard)
 
         o_scorecard[frame - 1][0] = fallen_pins
         return o_scorecard
 
-    if roll < 3:
+    if roll == 2:
         o_scorecard[frame - 1][1] = fallen_pins
-
-        # If the previous frame was a strike, add this frame's score to
-        # the previous frame
         if frame > 1 and scorecard[frame - 2][0] == 10:
-            if frame > 2:
-                o_scorecard[frame - 2][-1] = sum(o_scorecard[frame - 1][:2]) + 10 + scorecard[frame - 3][-1]
-            else:
-                o_scorecard[frame - 2][-1] = sum(o_scorecard[frame - 1][:2]) + 10
-
+            add_frame_score_to_previous_strike(frame, o_scorecard)
         if sum(o_scorecard[frame - 1][:2]) == 10:  # Spare
             return o_scorecard
 
-        # Open frame ───────────────────────────────────────────────────
-        if frame > 1:
-            o_scorecard[frame - 1][-1] = scorecard[frame - 2][-1] + sum(o_scorecard[frame - 1][:2])
+        # Open frame means finalize this frame's score.
+        if frame == 1:  # No accumulated score yet
+            o_scorecard[0][-1] = sum(o_scorecard[0][:2])
             return o_scorecard
-
-        # First frame does not have a cumulative score
-        o_scorecard[0][-1] = sum(o_scorecard[0][:2])
+        o_scorecard[frame - 1][-1] = scorecard[frame - 2][-1] + sum(o_scorecard[frame - 1][:2])
         return o_scorecard
 
-    # This the final frame, obviously
+    # A third roll is granted on the final frame
     o_scorecard[9][2] = fallen_pins
     o_scorecard[9][-1] = sum(o_scorecard[9][:3]) + scorecard[8][-1]
     return o_scorecard
+
+
+def finalize_previous_marks(frame: int, fallen_pins: int, scorecard: list) -> list:
+    """
+    Check previous frames for marks and finalize their running score.
+    """
+    if scorecard[frame - 2][0] != 10:  # The previous frame is a spare
+        return finalize_spare(frame - 2, fallen_pins, scorecard)
+
+    # The previous was a strike. Score two frames previous if it was
+    # also a strike
+    if scorecard[frame - 3][0] == 10:  # The ante was a strike!
+        return finalize_two_strikes_ago(frame - 3, fallen_pins, scorecard)
+
+    return scorecard.copy()
+
+
+def finalize_spare(frame: int, fallen_pins: int, scorecard: list) -> list:
+    """Add the roll to the previous spare."""
+    o_scorecard: list = scorecard.copy()
+    if frame == 0:  # No accumulated score yet
+        o_scorecard[frame][-1] = 10 + fallen_pins
+    else:
+        o_scorecard[frame][-1] = scorecard[frame - 1][-1] + 10 + fallen_pins
+    return o_scorecard
+
+
+def finalize_two_strikes_ago(frame: int, fallen_pins: int, scorecard: list) -> list:
+    """
+    Two strikes in a row means the first strike has at least twenty
+    points.
+    """
+    o_scorecard: list = scorecard.copy()
+    if frame == 0:  # No accumulated score yet
+        o_scorecard[frame][-1] = 20 + fallen_pins
+    else:
+        o_scorecard[frame][-1] = scorecard[frame - 1][-1] + 20 + fallen_pins
+    return o_scorecard
+
+
+def add_frame_score_to_previous_strike(frame: int, scorecard: list):
+    """
+    Since the previous frame was a strike, add this frame's score to
+    the previous frame.
+    """
+    o_scorecard: list = scorecard.copy()
+    if frame > 2:
+        o_scorecard[frame - 2][-1] = sum(o_scorecard[frame - 1][:2]) + 10 + scorecard[frame - 3][-1]
+    else:
+        o_scorecard[frame - 2][-1] = sum(o_scorecard[frame - 1][:2]) + 10
 
 
 if __name__ == "__main__":  # pragma: no cover

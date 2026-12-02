@@ -20,7 +20,7 @@ def test_scorecard():
 
 def test_roll_ball():
     """Ensure that rolling the ball returns an integer."""
-    assert isinstance(pybowling.roll_ball(10), int)
+    assert isinstance(pybowling.roll_ball((1, 1), 10, pybowling.get_scorecard()), int)
 
 
 def test_score_initial_open_frame():
