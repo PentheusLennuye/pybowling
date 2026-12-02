@@ -7,7 +7,7 @@ wheels/
 *.egg-info
 
 # Testing
-.coverage
+*.coverage
 
 # Virtual environments
 .venv
