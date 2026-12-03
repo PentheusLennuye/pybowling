@@ -20,17 +20,17 @@ def main():  # pragma: no cover
 
     # Final frame
     fallen_pins = roll_ball((10, 1), 10, scorecard)
-    frame_score: int = fallen_pins  # To decide on a bonus roll
     if fallen_pins == 10:
         fallen_pins = 0  # Reset the pins
-
     fallen_pins = roll_ball((10, 2), 10 - fallen_pins, scorecard)
-    frame_score += fallen_pins
 
-    if frame_score >= 10:  # Marked frame means a bonus roll
-        if fallen_pins == 10:
-            fallen_pins = 0  # Reset the pins
-        fallen_pins = roll_ball((10, 3), 10 - fallen_pins, scorecard)
+    if sum(scorecard[9][:2]) < 10:
+        return
+
+    # Bonus roll in final frame
+    if fallen_pins == 10:
+        fallen_pins = 0  # Reset the pins
+    fallen_pins = roll_ball((10, 3), 10 - fallen_pins, scorecard)
 
 
 # Procedures, i.e. not functions ───────────────────────────────────────
@@ -101,6 +101,7 @@ def finalize_previous_marks(frame: int, fallen_pins: int, scorecard: list) -> li
 def finalize_spare(frame: int, fallen_pins: int, scorecard: list) -> list:
     """Add the roll to the previous spare."""
     o_scorecard: list = scorecard.copy()
+
     if frame > 0:
         o_scorecard[frame][-1] = scorecard[frame - 1][-1] + 10 + fallen_pins
         return o_scorecard
@@ -130,7 +131,7 @@ def roll_two(frame: int, fallen_pins: int, scorecard: list) -> list:
     o_scorecard: list = scorecard.copy()
     o_scorecard[frame - 1][1] = fallen_pins
     if frame > 1 and scorecard[frame - 2][0] == 10:
-        add_frame_score_to_previous_strike(frame, o_scorecard)
+        o_scorecard = add_frame_score_to_previous_strike(frame, o_scorecard)
 
     # A spare in this frame means do not finalize
     if sum(o_scorecard[frame - 1][:2]) == 10:  # Spare
@@ -153,6 +154,7 @@ def add_frame_score_to_previous_strike(frame: int, scorecard: list):
         o_scorecard[frame - 2][-1] = sum(o_scorecard[frame - 1][:2]) + 10 + scorecard[frame - 3][-1]
     else:
         o_scorecard[frame - 2][-1] = sum(o_scorecard[frame - 1][:2]) + 10
+    return o_scorecard
 
 
 def roll_three(frame: int, fallen_pins: int, scorecard: list) -> list:
