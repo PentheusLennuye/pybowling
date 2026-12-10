@@ -4,11 +4,10 @@ tags: python
 author: George Cummings
 ---
 
-# Concise and Catchy Name
+# PyBowling
 
-This project does this for who.
+Easy Python code used as pseudocode for learning other computer languages.
 
-Why
 
 ## Licence
 
@@ -36,7 +35,7 @@ SECURITY.md in the repository.
 │   ├── githook_setup.sh
 │   ├── version_control.sh
 ├── src
-│   ├── concise_and_catchy_name This project
+│   ├── pybowling.          This project
 │   ├── data                Supporting files such as json, text,
 │   │                       toml, etc.
 │   └── examples            How to use the code
