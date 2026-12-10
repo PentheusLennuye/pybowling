@@ -22,8 +22,8 @@ jobs:
             changes=$(git diff --name-only \
               origin/$GITHUB_BASE_REF ${{ github.sha }})
           else
-            BRANCH=$(git rev-parse --abbrev-ref HEAD)
-            changes=$(git diff --name-only origin/$BRANCH)
+            # This is a push
+            changes=$(git diff --name-only origin)
           fi
 
           # Do we continue?
