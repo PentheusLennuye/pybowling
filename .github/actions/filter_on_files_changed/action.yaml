@@ -18,6 +18,7 @@ runs:
       with:
         fetch-depth: 0  # We need the git history
     - id: filter
+      shell: bash
       run: |-
         path=${{ inputs.directories }}
         first_push="0000000000000000000000000000000000000000"
