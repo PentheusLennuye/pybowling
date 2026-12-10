@@ -20,10 +20,11 @@ jobs:
           if [[ -n "$GITHUB_BASE_REF" ]]; then
             # This is a pull request
             changes=$(git diff --name-only \
-              origin/$GITHUB_BASE_REF ${{ github.sha }})
+              origin/$GITHUB_BASE_REF ${{ github.sha }} | wc -l)
           else
             # This is a push
-            changes=$(git diff --name-only origin)
+            changes=$(git diff --name-only ${{ github.event.before }} \
+              ${{ github.sha }} | wc -l)
           fi
 
           # Do we continue?
