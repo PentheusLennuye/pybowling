@@ -6,11 +6,11 @@ inputs:
     description: "A space-delimited list of paths to check for changed files"
     required: true
     default: "src tests"
-  outputs:
-    found:
-      description: |-
-        A string boolean with 'true' for changed files and 'false' otherwise
-      value: ${{ steps.filter.outputs.found }}
+outputs:
+  found:
+    description: |-
+      A string boolean with 'true' if files had changed and 'false' otherwise
+    value: ${{ steps.filter.outputs.found }}
 runs:
   using: "composite"
   steps:
