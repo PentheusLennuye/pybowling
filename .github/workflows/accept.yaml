@@ -49,9 +49,11 @@ jobs:
     runs-on: ubuntu-slim
     if: needs.changes.outputs.found == 'true'
     steps:
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d
+        with:
+          version: latest-known
+          require-checksums: true
       - uses: actions/checkout@v4
-      - id: dev_dependencies
-        run: apt install uv && uv sync
       - id: unittest
         run: make unittest
       - id: coverage
