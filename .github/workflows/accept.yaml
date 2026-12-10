@@ -24,6 +24,7 @@ jobs:
           else
             BRANCH=$(git rev-parse --abbrev-ref HEAD)
             changes=$(git diff --name-only origin/$BRANCH)
+          fi
 
           # Do we continue?
           [[ changes -gt 0 ]]
