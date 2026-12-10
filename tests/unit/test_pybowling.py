@@ -62,6 +62,8 @@ def test_score_previous_spare_frame():
     """
     Add the first roll to a previous frame's total if it was a spare.
     """
+
+    # Spare on first frame
     scorecard = pybowling.get_scorecard()
     scorecard = pybowling.score((1, 1), 4, scorecard)
     scorecard = pybowling.score((1, 2), 6, scorecard)  # Spare!
@@ -69,6 +71,16 @@ def test_score_previous_spare_frame():
     scorecard = pybowling.score((2, 2), 5, scorecard)
 
     assert scorecard[0:2] == [[4, 6, 13], [3, 5, 21]]
+
+    # Spare on second frame
+    scorecard = pybowling.get_scorecard()
+    scorecard = pybowling.score((1, 1), 3, scorecard)
+    scorecard = pybowling.score((1, 2), 5, scorecard)  # Spare!
+    scorecard = pybowling.score((2, 1), 4, scorecard)
+    scorecard = pybowling.score((2, 2), 6, scorecard)
+    scorecard = pybowling.score((3, 1), 6, scorecard)
+
+    assert scorecard[0:2] == [[3, 5, 8], [4, 6, 24]]
 
 
 def test_score_strike_frame():
@@ -83,18 +95,28 @@ def test_score_strike_frame():
     assert scorecard[0:2] == [[10, 0, 0], [0, 0, 0]]
 
 
-def test_score_first_roll_ante_previous_strike_frame():
+def test_score_first_roll_two_strikes_ago():
     """
     On the first roll, if the previous two frames were both strikes,
     finalize the score from two previous frames.
     """
+    # From first frame
+    scorecard = pybowling.get_scorecard()
+    scorecard = pybowling.score((1, 1), 10, scorecard)
+    scorecard = pybowling.score((2, 1), 10, scorecard)
+    scorecard = pybowling.score((3, 1), 5, scorecard)
+    assert scorecard[0:1] == [
+        [10, 0, 25],
+    ]
+
+    # From the second frame, accumulated score
     scorecard = pybowling.get_scorecard()
     scorecard = pybowling.score((1, 1), 5, scorecard)
     scorecard = pybowling.score((1, 2), 4, scorecard)
     scorecard = pybowling.score((2, 1), 10, scorecard)
     scorecard = pybowling.score((3, 1), 10, scorecard)
     scorecard = pybowling.score((4, 1), 5, scorecard)
-    assert scorecard[0:4] == [[5, 4, 9], [10, 0, 34], [10, 0, 0], [5, 0, 0]]
+    assert scorecard[0:3] == [[5, 4, 9], [10, 0, 34], [10, 0, 0]]
 
 
 def test_score_second_roll_previous_strike_frame():
@@ -102,6 +124,13 @@ def test_score_second_roll_previous_strike_frame():
     On the second roll, if the previous frame was a strike, finalize
     the score from first and second roll.
     """
+    # From the first frame
+    scorecard = pybowling.get_scorecard()
+    scorecard = pybowling.score((1, 1), 10, scorecard)
+    scorecard = pybowling.score((2, 1), 5, scorecard)
+    scorecard = pybowling.score((2, 2), 4, scorecard)
+    assert scorecard[0:2] == [[10, 0, 19], [5, 4, 28]]
+
     scorecard = pybowling.get_scorecard()
     scorecard = pybowling.score((1, 1), 5, scorecard)
     scorecard = pybowling.score((1, 2), 4, scorecard)
