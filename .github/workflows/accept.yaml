@@ -20,12 +20,13 @@ jobs:
           fetch-depth: 0  # We need the git history
       - id: filter
         run: |-
-          changes=
+          path="src tests"
           first_push="0000000000000000000000000000000000000000"
+          changes=
           if [[ -n "$GITHUB_BASE_REF" ]]; then
             # This is a pull request
             changes=$(git diff --name-only \
-              origin/$GITHUB_BASE_REF ${{ github.sha }} | wc -l)
+              origin/$GITHUB_BASE_REF ${{ github.sha }} -- $path | wc -l)
           else
             # This is a push
             if [ "${{ github.event.before }}" == "$first_push" ]; then
@@ -34,7 +35,7 @@ jobs:
             else
               # Subsequent push
               changes=$(git diff --name-only ${{ github.event.before }} \
-                ${{ github.sha }} | wc -l)
+                ${{ github.sha }} -- $path | wc -l)
             fi
           fi
 
