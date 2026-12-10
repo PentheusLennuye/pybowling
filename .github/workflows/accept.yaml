@@ -17,7 +17,7 @@ jobs:
       - id: filter
         run: |-
           changes=
-          if [ -n "$GITHUB_BASE_REF"]; then
+          if [[ -n "$GITHUB_BASE_REF" ]]; then
             # This is a pull request
             changes=$(git diff --name-only \
               origin/$GITHUB_BASE_REF ${{ github.sha }})

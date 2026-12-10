@@ -1,0 +1,41 @@
+---
+name: accept
+on:  # yamllint disable-line rule:truthy
+  pull_request:
+    branches:
+      - main
+  push:
+    branches:
+      - main
+permissions:
+  contents: read
+jobs:
+  changes:
+    runs-on: ubuntu-slim
+    steps:
+      - uses: actions/checkout@v4
+      - id: filter
+        run: |-
+          changes=
+          if [[ -n "$GITHUB_BASE_REF" ]]; then
+            # This is a pull request
+            changes=$(git diff --name-only \
+              origin/$GITHUB_BASE_REF ${{ github.sha }})
+          else
+            # This is a push
+            changes=$(git diff --name-only origin)
+          fi
+
+          # Do we continue?
+          [[ changes -gt 0 ]]
+  tests:
+    needs: [changes]
+    runs-on: ubuntu-slim
+    steps:
+      - uses: actions/checkout@v4
+      - id: dev_dependencies
+        run: apt install uv && uv sync
+      - id: unittest
+        run: make unittest
+      - id: coverage
+        run: make coverage
