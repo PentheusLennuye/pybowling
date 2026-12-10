@@ -17,11 +17,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          fetch-depth: 0
+          fetch-depth: 0  # We need the git history
       - id: filter
         run: |-
           changes=
-          first_push= "0000000000000000000000000000000000000000"
+          first_push="0000000000000000000000000000000000000000"
           if [[ -n "$GITHUB_BASE_REF" ]]; then
             # This is a pull request
             changes=$(git diff --name-only \
