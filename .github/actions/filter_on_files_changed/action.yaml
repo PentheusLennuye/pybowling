@@ -2,7 +2,7 @@
 name: filter_on_change
 description: "Report true on directories with changed files"
 inputs:
-  directories:
+  paths:
     description: "A space-delimited list of paths to check for changed files"
     required: true
     default: "src tests"
@@ -14,19 +14,16 @@ outputs:
 runs:
   using: "composite"
   steps:
-    - uses: actions/checkout@v4
-      with:
-        fetch-depth: 0  # We need the git history
     - id: filter
       shell: bash
       run: |-
-        path=${{ inputs.directories }}
+        paths=${{ inputs.paths }}
         first_push="0000000000000000000000000000000000000000"
         changes=0
         if [[ -n "$GITHUB_BASE_REF" ]]; then
           # This is a pull request
           changes=$(git diff --name-only \
-            origin/$GITHUB_BASE_REF ${{ github.sha }} -- $path | wc -l)
+            origin/$GITHUB_BASE_REF ${{ github.sha }} -- $paths | wc -l)
         else
           # This is a push
           if [ "${{ github.event.before }}" == "$first_push" ]; then
@@ -35,7 +32,7 @@ runs:
           else
             # Subsequent push
             changes=$(git diff --name-only ${{ github.event.before }} \
-              ${{ github.sha }} -- $path | wc -l)
+              ${{ github.sha }} -- $paths | wc -l)
           fi
         fi
 

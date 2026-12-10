@@ -16,6 +16,8 @@ jobs:
       found: ${{ steps.filter.outputs.found }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0  # We need the git history
       - id: filter
         uses: ./.github/actions/filter_on_files_changed
         with:
