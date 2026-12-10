@@ -12,26 +12,41 @@ permissions:
 jobs:
   changes:
     runs-on: ubuntu-slim
+    outputs:
+      found: ${{ steps.filter.outputs.found }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - id: filter
         run: |-
           changes=
+          first_push= "0000000000000000000000000000000000000000"
           if [[ -n "$GITHUB_BASE_REF" ]]; then
             # This is a pull request
             changes=$(git diff --name-only \
               origin/$GITHUB_BASE_REF ${{ github.sha }} | wc -l)
           else
             # This is a push
-            changes=$(git diff --name-only ${{ github.event.before }} \
-              ${{ github.sha }} | wc -l)
+            if [ "${{ github.event.before }}" == "$first_push" ]; then
+              # First push
+              changes=1
+            else
+              # Subsequent push
+              changes=$(git diff --name-only ${{ github.event.before }} \
+                ${{ github.sha }} | wc -l)
           fi
 
-          # Do we continue?
-          [[ changes -gt 0 ]]
+          if [[ changes -gt 0 ]]; then
+            echo "found=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "found=false" >> "$GITHUB_OUTPUT"
+          fi
+
   tests:
     needs: [changes]
     runs-on: ubuntu-slim
+    if: needs.changes.outputs.found == 'true'
     steps:
       - uses: actions/checkout@v4
       - id: dev_dependencies
