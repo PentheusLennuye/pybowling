@@ -35,6 +35,7 @@ jobs:
               # Subsequent push
               changes=$(git diff --name-only ${{ github.event.before }} \
                 ${{ github.sha }} | wc -l)
+            fi
           fi
 
           if [[ changes -gt 0 ]]; then
