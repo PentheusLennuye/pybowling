@@ -8,8 +8,7 @@ inputs:
     default: "src tests"
   outputs:
     found:
-      description: |-
-        A string boolean with 'true' for changed files and 'false' otherwise
+      description: "A string boolean with 'true' for changed files and 'false' otherwise"
       value: ${{ steps.filter.outputs.found }}
   runs:
     using: "composite"
